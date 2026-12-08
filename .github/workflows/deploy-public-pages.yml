@@ -1,0 +1,50 @@
+name: Deploy public site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-public-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assemble Pages artifact
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/pages"
+          git archive HEAD -- . ':(exclude).github' | tar -xf - -C "$RUNNER_TEMP/pages"
+          test -s "$RUNNER_TEMP/pages/index.html"
+          test -s "$RUNNER_TEMP/pages/radio-background.js"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    if: github.repository == 'Yoshi2026s/pococha-profile-copy-public' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
