@@ -261,7 +261,7 @@ const characterSettings = (() => {
       birthDate: createBirthDate(id),
       postalCode: postalCode.replaceAll('-', ''),
       ...createContact(id),
-      email: `poco${number.padStart(3, '0')}@example.invalid`,
+      email: `poco${number.padStart(3, '0')}@example.com`,
       eventStatement
     }];
   }));
