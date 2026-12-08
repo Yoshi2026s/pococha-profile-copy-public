@@ -230,7 +230,7 @@ const characterSettings = (() => {
     // Keep the same random draw here so it doesn't change the assigned building or room.
     const phoneMiddle = String(pick(10000) % 1000).padStart(3, '0');
     const phoneEnd = String((number * 7919 + 3571) % 10000).padStart(4, '0');
-    const phoneNumber = `090-0${phoneMiddle}-${phoneEnd}`;
+    const phoneNumber = `0900${phoneMiddle}${phoneEnd}`;
     if (home === 0) return {address: street + '（一軒家）', phoneNumber};
     const isApartment = home === 1;
     const buildings = isApartment ? apartments : condominiums;
@@ -243,6 +243,6 @@ const characterSettings = (() => {
   }
 
   return Object.fromEntries(Object.entries(cast).map(([number, [fullName, eventStatement, postalCode]]) => [
-    number, {fullName, postalCode, ...createContact(Number(number)), eventStatement}
+    number, {fullName, postalCode: postalCode.replaceAll('-', ''), ...createContact(Number(number)), eventStatement}
   ]));
 })();
