@@ -62,6 +62,7 @@ details[open] summary::before {content:"▾"}
 .family-fields dd {padding-inline:0}
 .family-identity {display:flex;align-items:center;gap:12px}
 .family-name-and-reading {min-width:0}
+.family-reading {display:block;font-size:.85em;font-weight:500;color:#ddd8ee;overflow-wrap:anywhere}
 .family-image-button {display:block;flex:none;width:76px;padding:0;overflow:hidden;background:#373c53;color:#fff}
 .family-image-button img {display:block;width:76px;height:76px;object-fit:cover}
 .family-image-button span {display:block;padding:4px 0;font-size:12px}
@@ -83,15 +84,7 @@ details[open] summary::before {content:"▾"}
 .card-header h2 {display:flex;align-items:baseline;gap:.75em;margin:0;min-width:0}
 .registration-number {flex:none;white-space:nowrap}
 .nickname-heading {min-width:0}
-.name-reading {max-width:100%;color:#ddd8ee;font-size:.85em;font-weight:500;overflow-wrap:anywhere}
-.nickname-reading {display:inline-block}
-.nickname-reading::before {content:"（"}
-.nickname-reading::after {content:"）"}
-.family-reading {display:block}
-.profile-actions {grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:360px) {
-  .profile-actions button {padding-inline:0;font-size:14px}
-}
+.nickname-reading {display:inline-block;max-width:100%;color:#ddd8ee;font-size:.85em;font-weight:500}
 .icon-button {width:64px;height:64px;flex:none;display:block;padding:0;background:#373c53;overflow:hidden}
 .icon-button img {display:block;width:100%;height:100%}
 dialog {width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);padding:12px;border:1px solid #88819b;border-radius:12px;background:#22263a;color:#f8f7ff}
@@ -218,8 +211,6 @@ dialog [hidden] {display:none}
   <form id="edit-form">
     <label for="edit-name">名前</label>
     <input id="edit-name" required autocomplete="off">
-    <label for="edit-reading">名前の読み（ひらがな・任意）</label>
-    <input id="edit-reading" autocomplete="off" lang="ja">
     <label for="edit-profile">プロフィール本文</label>
     <textarea id="edit-profile" aria-describedby="edit-profile-count"></textarea>
     <p id="edit-profile-count" class="note"></p>
@@ -231,7 +222,7 @@ dialog [hidden] {display:none}
   </form>
 </dialog>
 <script src="./radio-background.js?v=31"></script>
-<script src="./character-settings.js?v=13"></script>
+<script src="./character-settings.js?v=14"></script>
 <script>
 const entries = [
   ["ひより靴店","すり減った靴底に、赤鉛筆で丸をつける。修理屋のひよりが、入りたての頃に教わった仕事です。この前、右足だけすり減った靴を見て「自転車を止めるとき、いつも右足ですか？」と聞いたら、大当たり。同じ癖のある私の靴も、そろそろ修理しなきゃ🥾","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -506,204 +497,108 @@ const motifGroups = [
 const motifByNumber = new Map(motifGroups.flatMap(([label, numbers]) =>
   numbers.map(number => [number, label])));
 
-// Hiragana readings by registration number.
+// Kana readings for names written in kanji or Latin letters.
 const nameReadings = {
   1: "ひよりくつてん",
-  2: "まっしろ",
   3: "やえさん",
-  4: "ぴんぽん",
   5: "てるてーぷ",
   6: "ぴん",
-  7: "ほかほか",
-  8: "まんぼきっちん",
-  9: "はこのどか",
   10: "こはんのーと",
-  11: "おかわり",
   12: "りばーぶ",
   13: "しおり",
   14: "ゆづのかえりみち",
   15: "みおぴーえむ",
-  16: "こだまどり",
-  17: "さやまめ",
-  18: "べんちのゆう",
   19: "あまつぶかずえ",
-  20: "ままれど",
   21: "ゆうがらす",
-  22: "ぽちのつれ",
   23: "ちぐさのよはく",
   24: "さく",
-  25: "ぺこり",
   26: "はこのおおや",
   27: "のーす",
-  28: "ごみり",
-  29: "たーんのみず",
   30: "かせんのたつ",
-  31: "りさまめ",
-  32: "しむ",
   33: "でぃれい",
-  34: "たこすけ",
   35: "あまおとちょう",
-  36: "そうのさがしもの",
-  37: "あげさん",
   38: "なぎななはち",
-  39: "のぼり",
   40: "ゆののはりばこ",
-  41: "まるみ",
   42: "ぺにー",
   43: "がれーじのすすむ",
-  44: "むすびや",
   45: "ぷりえ",
   46: "あとじゅうびょう",
-  47: "かけら",
   48: "こみちのあき",
   49: "さい",
-  50: "しおだまり",
   51: "みみそー",
-  52: "あさぱん",
   53: "いけのおと",
-  54: "さびすけ",
   55: "しっくす",
-  56: "りと",
   57: "きっく",
   58: "まどぎわこうへい",
-  59: "ゆっこー",
   60: "まくらもとのれい",
   61: "けんさん",
   62: "あんこかいけい",
   63: "きゅー",
   64: "ふたばだより",
-  65: "わっくす",
-  66: "かわべ",
   67: "りっじのーと",
-  68: "ららこ",
   69: "ふぇるまーた",
-  70: "ひのこ",
   71: "みぞうぇーぶ",
-  72: "まか",
-  73: "ふうのくせっけ",
   74: "ふぉーりー",
-  75: "そらみ",
-  76: "みにきゃぷ",
-  77: "かたっぽ",
   78: "ぶんきょくちょう",
-  79: "うめむすび",
   80: "りーる",
-  81: "ひらり",
-  82: "ゆら",
-  83: "こはく",
-  84: "むぎじい",
-  85: "いしのほ",
-  86: "ぶろーち",
   87: "ごごのりせっと",
   88: "くとうてん",
   89: "めろう",
   90: "ろくのどうぐばこ",
-  91: "さらり",
-  92: "はこめし",
-  93: "えみまいく",
   94: "せりじゅうく",
-  95: "なべかじ",
   96: "ちっぷ",
   97: "あさひののこりなべ",
   98: "そーだぽっぷ",
-  99: "うちのぱんだ",
   100: "せんのすけ",
   101: "かいとえふえむ",
-  102: "まひるあん",
-  103: "こてやん",
   104: "なぎのはくしゅせき",
   105: "でぃぐ",
-  106: "おやつのまどか",
   107: "すとっくがかり",
   108: "みうぉーく",
-  109: "すももいんく",
   110: "みんと",
-  111: "ぶん",
   112: "のりぼーと",
   113: "あかりばんのあき",
   114: "だん",
-  115: "ささやち",
-  116: "らすとべる",
   117: "こげ",
   118: "りんびん",
-  119: "あみぎわのはれ",
-  120: "あんぽ",
   121: "あめのふたたま",
-  122: "なしこよみ",
   123: "すみろぐ",
   124: "ばにらそう",
-  125: "こなと",
   126: "ぽんこ",
   127: "ついしんれん",
-  128: "くるりみかん",
   129: "よいすみれ",
-  130: "だいちゃん",
   131: "たまつー",
-  132: "ひとくちめも",
-  133: "こぷた",
   134: "こまさん",
   135: "ふみやのおひる",
   136: "どりっぷのーと",
-  137: "れもね",
-  138: "ことのえ",
   139: "あーちー",
-  140: "わかちゃん",
   141: "まくのうちそら",
-  142: "くるむ",
-  143: "あめれんず",
-  144: "りんくる",
   145: "すぷーん",
-  146: "ねぎび",
   147: "いと",
-  148: "たっき",
   149: "そでつばめ",
   150: "ぱぶるー",
-  151: "よあけのありあ",
-  152: "こえかけにいな",
   153: "めんりとらい",
-  154: "ころ",
-  155: "はしっこゆり",
   156: "なべぞこつうしん",
   157: "べんとはち",
   158: "ほしづつみ",
   159: "ぱいたんざのひろ",
-  160: "みなも",
   161: "ろーすと",
-  162: "こはもち",
-  163: "がやさん",
   164: "びーめんけんと",
   165: "はくたく",
-  166: "めくりっこ",
   167: "らむねだま",
-  168: "あからんぷ",
   169: "ればー",
-  170: "りるか",
-  171: "ひづめびより",
   172: "まっどとらっく",
   173: "みずぎわのあおい",
-  174: "たーんかい",
-  175: "すこあのさき",
-  176: "よこなげ",
   177: "はーふたいむ",
-  178: "まふゆ",
   179: "なわとびじん",
   180: "こーなーけい",
-  181: "しおがすき",
   182: "ぐんばいもち",
-  183: "あさばっと",
   184: "にとうのーと",
-  185: "ふみごま",
   186: "つめかけさぼう",
   187: "はるらいと",
-  188: "ちさのきりぬき",
   189: "さんわだけ",
-  190: "うすあかり",
   191: "くろきゅー",
-  192: "ほんよみ",
-  193: "うたのこだま",
   194: "あんこーるぼっくす",
-  195: "れおん",
-  196: "しおん",
 };
 
 const familyReadings = {
@@ -2183,7 +2078,6 @@ const manualCopyTitle = document.getElementById('manual-copy-title');
 const manualCopyText = document.getElementById('manual-copy-text');
 const editDialog = document.getElementById('edit-dialog');
 const editName = document.getElementById('edit-name');
-const editReading = document.getElementById('edit-reading');
 const editProfile = document.getElementById('edit-profile');
 const editProfileCount = document.getElementById('edit-profile-count');
 const editError = document.getElementById('edit-error');
@@ -2238,22 +2132,11 @@ function savedVersionNickname(id, version) {
   return previousCast[id].name;
 }
 
-const hiraganaReading = /^[ぁ-ゖー]+$/u;
-
-function nicknameReading(index, name) {
-  if (name === entries[index][0]) return nameReadings[Number(entryNumber(index))];
-  const normalized = searchKey(name).replace(/[\s・]+/g, '');
-  return hiraganaReading.test(normalized) ? normalized : '';
-}
-
 function loadEntry(index) {
   try {
     const saved = JSON.parse(localStorage.getItem(editKey(index)));
     if (typeof saved?.name === 'string' && saved.name.trim() && typeof saved.profile === 'string') {
-      if (saved.version >= profileEditVersion) {
-        const reading = typeof saved.reading === 'string' && hiraganaReading.test(saved.reading) ? saved.reading : undefined;
-        return [saved.name, saved.profile, reading];
-      }
+      if (saved.version >= profileEditVersion) return [saved.name, saved.profile, saved.reading];
       const number = entryNumber(index);
       const id = Number(number);
       if (saved.version === 15) {
@@ -2341,14 +2224,6 @@ document.getElementById('edit-form').addEventListener('submit', event => {
     return;
   }
   const {index, row, original} = editing;
-  const inputReading = editReading.value.trim().normalize('NFKC');
-  const reading = name !== original[0] && inputReading === original[2] ? '' : inputReading;
-  if (reading && !hiraganaReading.test(reading)) {
-    editReading.setAttribute('aria-invalid', 'true');
-    editError.textContent = '名前の読みはひらがなで入力してください。';
-    editReading.focus();
-    return;
-  }
   if (profile !== original[1] && countProfileCharacters(profile) > maxProfileLength) {
     editProfile.setAttribute('aria-invalid', 'true');
     editError.textContent = 'プロフィール本文を500文字以内にしてください。入力した文章は編集欄に残ります。';
@@ -2357,12 +2232,12 @@ document.getElementById('edit-form').addEventListener('submit', event => {
   }
   try {
     const latest = loadEntry(index);
-    if (latest[0] !== original[0] || latest[1] !== original[1] || latest[2] !== original[2]) {
+    if (latest[0] !== original[0] || latest[1] !== original[1]) {
       editError.textContent = '別のタブでこのプロフィールが更新されました。入力内容をコピーしてページを再読み込みしたあと、もう一度編集してください。';
       return;
     }
     const saved = {name, profile, version: profileEditVersion};
-    if (reading) saved.reading = reading;
+    if (name === latest[0] && typeof latest[2] === 'string' && latest[2]) saved.reading = latest[2];
     localStorage.setItem(editKey(index), JSON.stringify(saved));
   } catch {
     editError.textContent = '保存できませんでした。このサイトのデータ保存が許可されているか、ブラウザーの設定を確認してください。';
@@ -2375,7 +2250,7 @@ document.getElementById('edit-form').addEventListener('submit', event => {
     panel.open = previousPanels[panelIndex].open;
   });
   row.replaceWith(updated);
-  const nameChanged = sortSelect.value === 'name' && updated.dataset.name !== row.dataset.name;
+  const nameChanged = sortSelect.value === 'name' && name !== original[0];
   if (nameChanged) sortRows();
   filterEntries();
   const searchCleared = updated.hidden;
@@ -2401,17 +2276,6 @@ function countProfileCharacters(profile) {
 function updateEditProfileCount() {
   editProfileCount.textContent = countProfileCharacters(editProfile.value) + ' / ' + maxProfileLength + '文字';
 }
-
-editReading.addEventListener('input', () => {
-  if (editReading.hasAttribute('aria-invalid')) {
-    editReading.removeAttribute('aria-invalid');
-    editError.textContent = '';
-  }
-});
-
-editName.addEventListener('input', () => {
-  editReading.placeholder = nicknameReading(editing.index, editName.value.trim());
-});
 
 editProfile.addEventListener('input', () => {
   updateEditProfileCount();
@@ -2493,7 +2357,7 @@ function buildFamilyDetails(name, familyName, familyDescription, corePerk, numbe
   nameText.tabIndex = -1;
   nameText.textContent = familyName;
   const readingText = document.createElement('span');
-  readingText.className = 'name-reading family-reading';
+  readingText.className = 'family-reading';
   readingText.tabIndex = -1;
   readingText.textContent = familyReadings[Number(number)];
   const familyHeading = document.createElement('span');
@@ -2556,6 +2420,7 @@ function buildCharacterDetails(name, settings) {
   fields.className = 'character-fields';
   for (const [label, value, copyLabel = label] of [
     ['本名', settings.fullName],
+    ['本名の読み', settings.fullNameReading],
     ['生年月日', settings.birthDate],
     ['郵便番号', settings.postalCode],
     ['住所', settings.address],
@@ -2563,6 +2428,7 @@ function buildCharacterDetails(name, settings) {
     ['メールアドレス', settings.email],
     ['イベント出場時の意気込み', settings.eventStatement, '意気込み']
   ]) {
+    if (value == null) continue;
     const field = document.createElement('div');
     field.className = 'character-field';
     const term = document.createElement('dt');
@@ -2590,7 +2456,7 @@ function buildCharacterDetails(name, settings) {
 }
 
 function buildRow(index) {
-  const [name, profile, savedReading] = loadEntry(index);
+  const [name, profile] = loadEntry(index);
   const [, , familyName, familyDescription, corePerk] = entries[index];
   const number = entryNumber(index);
   const settings = typeof characterSettings === 'undefined' ? undefined : characterSettings[Number(number)];
@@ -2602,7 +2468,7 @@ function buildRow(index) {
   row.dataset.category = category?.order ?? categoryGroups.length;
   const originalName = entries[index][0];
   const reading = nameReadings[Number(number)];
-  const displayReading = savedReading ?? nicknameReading(index, name);
+  const displayReading = name === originalName ? reading : undefined;
   const previousSpelling = previousNicknameSpellings[Number(number)];
   const priorName = previousThemedNicknameNames[Number(number)];
   const priorReading = previousThemedNicknameReadings[Number(number)];
@@ -2611,15 +2477,16 @@ function buildRow(index) {
   const initialCast = previousCast[Number(number)];
   const shortNickname = previousShortNicknames[Number(number)];
   const shortReading = previousShortNicknameReadings[Number(number)];
-  row.dataset.name = searchKey(displayReading || name);
+  row.dataset.name = searchKey(displayReading ?? name);
   const categoryLabel = document.createElement('p');
   categoryLabel.className = 'entry-category';
   categoryLabel.textContent = category?.label ?? 'その他';
   categoryLabel.hidden = true;
-  row.dataset.search = searchKey([number, name, originalName, reading, displayReading, initialCast?.name, initialCast?.reading,
+  row.dataset.search = searchKey([number, name, originalName, reading, initialCast?.name, initialCast?.reading,
     initialCast?.initialName, initialCast?.initialReading, shortNickname, shortReading, priorName, priorReading, previousSpelling,
     topic, topicAlias, category?.label, question.trimEnd(),
     familyName, familyReadings[Number(number)], familyDescription, settings?.fullName, settings?.fullName.replace(/\s+/g, ''),
+    settings?.fullNameReading, settings?.fullNameReading?.replace(/\s+/g, ''),
     corePerk].join('\n'));
   const title = document.createElement('h2');
   const registration = document.createElement('span');
@@ -2633,16 +2500,18 @@ function buildRow(index) {
   nickname.textContent = name;
   title.append(registration, ' ', nicknameHeading);
   nicknameHeading.append(nickname);
-  const actions = document.createElement('div');
-  actions.className = displayReading ? 'actions profile-actions' : 'actions';
-  let readingLabel;
-  if (displayReading) {
-    readingLabel = document.createElement('span');
-    readingLabel.className = 'name-reading nickname-reading';
-    readingLabel.tabIndex = -1;
-    readingLabel.textContent = displayReading;
-    nicknameHeading.append(document.createElement('wbr'), readingLabel);
+  if (displayReading && /[\p{Script=Han}A-Za-z]/u.test(name)) {
+    const label = document.createElement('span');
+    label.className = 'nickname-reading';
+    const pronunciation = /^[A-Za-z]/.test(name)
+      ? displayReading.replace(/[ぁ-ゖ]/g, character => String.fromCharCode(character.charCodeAt(0) + 0x60))
+      : displayReading;
+    label.textContent = '（' + pronunciation + '）';
+    nicknameHeading.append(document.createElement('wbr'), label);
   }
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
 
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -2664,11 +2533,6 @@ function buildRow(index) {
   }
   details.append(summary, body);
   actions.append(copyButton('名前', name, nickname), copyButton('本文', name, body, answerStart < 0 ? undefined : {copyText: profile}));
-  if (readingLabel) {
-    const readingCopy = copyButton('名前の読み', name, readingLabel);
-    readingCopy.textContent = '読みをコピー';
-    actions.append(readingCopy);
-  }
   const header = document.createElement('div');
   header.className = 'card-header';
   const profileIcon = imageButton(name + 'のアイコン', entryImage('thumbnails', number, 'webp'),
@@ -2700,9 +2564,6 @@ function buildRow(index) {
     const original = loadEntry(index);
     editing = {index, row, original};
     [editName.value, editProfile.value] = original;
-    editReading.value = original[2] ?? '';
-    editReading.placeholder = nicknameReading(index, original[0]);
-    editReading.removeAttribute('aria-invalid');
     editProfile.removeAttribute('aria-invalid');
     updateEditProfileCount();
     editError.textContent = '';
