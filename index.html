@@ -215,7 +215,7 @@ dialog [hidden] {display:none}
   </form>
 </dialog>
 <script src="./radio-background.js?v=31"></script>
-<script src="./character-settings.js?v=11"></script>
+<script src="./character-settings.js?v=12"></script>
 <script>
 const entries = [
   ["ひより靴店","すり減った靴底に、赤鉛筆で丸をつける。修理屋のひよりが、入りたての頃に教わった仕事です。この前、右足だけすり減った靴を見て「自転車を止めるとき、いつも右足ですか？」と聞いたら、大当たり。同じ癖のある私の靴も、そろそろ修理しなきゃ🥾","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -2200,15 +2200,17 @@ function buildCharacterDetails(name, settings) {
     note.textContent = 'キャラクター設定を読み込めませんでした。ページを再読み込みしてください。';
     return details;
   }
-  note.textContent = '郵便番号は同じ県・市の実在する番号を使っています。本名・町名以下・電話番号は創作用の架空設定です。';
+  note.textContent = '郵便番号は設定した市に対応します。本名、生年月日、町名以下、電話番号、メールアドレスは架空です。';
 
   const fields = document.createElement('dl');
   fields.className = 'character-fields';
   for (const [label, value, copyLabel = label] of [
     ['本名', settings.fullName],
+    ['生年月日', settings.birthDate],
     ['郵便番号', settings.postalCode],
     ['住所', settings.address],
     ['電話番号', settings.phoneNumber],
+    ['メールアドレス', settings.email],
     ['イベント出場時の意気込み', settings.eventStatement, '意気込み']
   ]) {
     const field = document.createElement('div');

@@ -242,7 +242,27 @@ const characterSettings = (() => {
     };
   }
 
-  return Object.fromEntries(Object.entries(cast).map(([number, [fullName, eventStatement, postalCode]]) => [
-    number, {fullName, postalCode: postalCode.replaceAll('-', ''), ...createContact(Number(number)), eventStatement}
-  ]));
+  const birthYearByCharacter = {3: 1953, 22: 1959, 61: 1961, 84: 1955};
+
+  function createBirthDate(number) {
+    // Fixed fictional dates derived from registration numbers.
+    const seed = Math.imul(number, 0x85ebca6b) >>> 0;
+    const year = birthYearByCharacter[number] ?? (1970 + seed % 36);
+    const month = 1 + (seed >>> 8) % 12;
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const day = 1 + (seed >>> 16) % daysInMonth;
+    return [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('/');
+  }
+
+  return Object.fromEntries(Object.entries(cast).map(([number, [fullName, eventStatement, postalCode]]) => {
+    const id = Number(number);
+    return [number, {
+      fullName,
+      birthDate: createBirthDate(id),
+      postalCode: postalCode.replaceAll('-', ''),
+      ...createContact(id),
+      email: `poco${number.padStart(3, '0')}@example.invalid`,
+      eventStatement
+    }];
+  }));
 })();
